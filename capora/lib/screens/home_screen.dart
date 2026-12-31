@@ -4,6 +4,7 @@ import '../services/shelter_service.dart';
 import 'emergency_resources_screen.dart';
 import 'evacuation_screen.dart';
 import 'incidents_screen.dart';
+import 'offline_safety_screen.dart';
 import 'preparedness_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -283,6 +284,22 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const EmergencyResourcesScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.offline_pin_outlined, color: scheme.primary),
+                title: const Text('Offline Safety Vault'),
+                subtitle: const Text('Access cached emergency info without internet'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OfflineSafetyScreen(),
                     ),
                   );
                 },
