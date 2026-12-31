@@ -56,16 +56,30 @@ class ShelterDetailScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Text(
-                    '$available beds available',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SpaceStat(
+                          label: 'Total Capacity',
+                          value: '${shelter.totalBeds}',
+                          color: scheme.primary,
                         ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${shelter.occupiedBeds} of ${shelter.totalBeds} beds occupied',
-                    style: TextStyle(color: scheme.onSurfaceVariant),
+                      ),
+                      Expanded(
+                        child: _SpaceStat(
+                          label: 'Occupied Spaces',
+                          value: '${shelter.occupiedBeds}',
+                          color: scheme.secondary,
+                        ),
+                      ),
+                      Expanded(
+                        child: _SpaceStat(
+                          label: 'Available Spaces',
+                          value: '$available',
+                          color: Colors.teal,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   ClipRRect(
@@ -229,6 +243,38 @@ class ShelterDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SpaceStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _SpaceStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+        ),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }

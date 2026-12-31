@@ -399,6 +399,13 @@ class _ShelterCard extends StatelessWidget {
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 10),
+              Text(
+                'Capacity: ${shelter.totalBeds} • Occupied: ${shelter.occupiedBeds} • Available: ${shelter.availableBeds}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(

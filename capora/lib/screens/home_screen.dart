@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
+import '../services/shelter_service.dart';
 
 class HomeScreen extends StatelessWidget {
   final List<CaporaTask> tasks;
@@ -13,9 +14,6 @@ class HomeScreen extends StatelessWidget {
     required this.onDeleteTask,
   });
 
-  static const int _totalBeds = 180;
-  static const int _occupiedBeds = 148;
-  static const int _availableBeds = _totalBeds - _occupiedBeds;
   static const int _staffOnDuty = 24;
   static const int _todayIntakes = 9;
 
@@ -34,7 +32,14 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final completedCount = tasks.where((t) => t.isCompleted).length;
-    final occupancyRate = _occupiedBeds / _totalBeds;
+    final shelters = ShelterService.sampleShelters;
+    final totalCapacity =
+        shelters.fold<int>(0, (sum, s) => sum + s.totalBeds);
+    final occupiedSpaces =
+        shelters.fold<int>(0, (sum, s) => sum + s.occupiedBeds);
+    final availableSpaces = (totalCapacity - occupiedSpaces).clamp(0, totalCapacity);
+    final occupancyRate =
+        totalCapacity == 0 ? 0.0 : occupiedSpaces / totalCapacity;
     final occupancyPercent = (occupancyRate * 100).round();
 
     return LayoutBuilder(
@@ -118,9 +123,10 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '$_occupiedBeds of $_totalBeds beds occupied • $_todayIntakes intakes today',
+                    'Total: $totalCapacity • Occupied: $occupiedSpaces • Available: $availableSpaces',
                     style: TextStyle(
                       fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white.withAlpha(235),
                     ),
                   ),
@@ -137,14 +143,20 @@ class HomeScreen extends StatelessWidget {
               childAspectRatio: isWide ? 1.4 : 1.55,
               children: [
                 _KpiCard(
-                  label: 'Occupied Beds',
-                  value: '$_occupiedBeds',
-                  icon: Icons.bed_rounded,
+                  label: 'Total Capacity',
+                  value: '$totalCapacity',
+                  icon: Icons.apartment_rounded,
                   accent: scheme.primary,
                 ),
                 _KpiCard(
-                  label: 'Available Beds',
-                  value: '$_availableBeds',
+                  label: 'Occupied Spaces',
+                  value: '$occupiedSpaces',
+                  icon: Icons.bed_rounded,
+                  accent: scheme.secondary,
+                ),
+                _KpiCard(
+                  label: 'Available Spaces',
+                  value: '$availableSpaces',
                   icon: Icons.event_available_rounded,
                   accent: Colors.teal,
                 ),
@@ -152,15 +164,17 @@ class HomeScreen extends StatelessWidget {
                   label: 'Staff On Duty',
                   value: '$_staffOnDuty',
                   icon: Icons.groups_rounded,
-                  accent: scheme.secondary,
-                ),
-                _KpiCard(
-                  label: 'Tasks Done',
-                  value: '$completedCount/${tasks.length}',
-                  icon: Icons.task_alt_rounded,
                   accent: scheme.tertiary,
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.task_alt_rounded, color: scheme.primary),
+                title: const Text('Operations Progress'),
+                subtitle: Text('$_todayIntakes intakes today • $completedCount/${tasks.length} tasks done'),
+              ),
             ),
             const SizedBox(height: 16),
             Card(
