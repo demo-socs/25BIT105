@@ -2,6 +2,9 @@ class Shelter {
   final String id;
   final String name;
   final String type;
+  final String description;
+  final String eligibility;
+  final String checkInPolicy;
   final String address;
   final String city;
   final String phone;
@@ -12,11 +15,15 @@ class Shelter {
   final int occupiedBeds;
   final bool isAcceptingIntake;
   final List<String> amenities;
+  final Map<String, int> unitBreakdown;
 
   const Shelter({
     required this.id,
     required this.name,
     required this.type,
+    required this.description,
+    required this.eligibility,
+    required this.checkInPolicy,
     required this.address,
     required this.city,
     required this.phone,
@@ -27,6 +34,7 @@ class Shelter {
     required this.occupiedBeds,
     required this.isAcceptingIntake,
     required this.amenities,
+    required this.unitBreakdown,
   });
 
   int get availableBeds => (totalBeds - occupiedBeds).clamp(0, totalBeds);

@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/shelter.dart';
 
 class ShelterDetailScreen extends StatelessWidget {
   final Shelter shelter;
 
   const ShelterDetailScreen({super.key, required this.shelter});
+
+  void _copyValue(BuildContext context, String label, String value) {
+    Clipboard.setData(ClipboardData(text: value));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$label copied: $value')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +32,11 @@ class ShelterDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       Chip(label: Text(shelter.type)),
-                      const SizedBox(width: 8),
                       Chip(
                         backgroundColor: shelter.isAcceptingIntake
                             ? Colors.teal.withAlpha(30)
@@ -64,6 +73,93 @@ class ShelterDetailScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: shelter.occupancyRate,
                       minHeight: 8,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () =>
+                              _copyValue(context, 'Phone', shelter.phone),
+                          icon: const Icon(Icons.phone_outlined, size: 18),
+                          label: const Text('Copy Phone'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => _copyValue(
+                            context,
+                            'Address',
+                            '${shelter.address}, ${shelter.city}',
+                          ),
+                          icon: const Icon(Icons.directions_outlined, size: 18),
+                          label: const Text('Copy Address'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'About & Eligibility',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    shelter.description,
+                    style: const TextStyle(height: 1.45),
+                  ),
+                  const Divider(height: 24),
+                  _InfoLine(label: 'Eligibility', value: shelter.eligibility),
+                  const SizedBox(height: 8),
+                  _InfoLine(
+                    label: 'Check-In Policy',
+                    value: shelter.checkInPolicy,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Bed & Unit Breakdown',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...shelter.unitBreakdown.entries.map(
+                    (entry) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(entry.key),
+                          Text(
+                            '${entry.value} beds',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -133,6 +229,32 @@ class ShelterDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _InfoLine({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        const SizedBox(height: 2),
+        Text(value),
+      ],
     );
   }
 }
