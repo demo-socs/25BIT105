@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/connectivity_service.dart';
+import '../services/database_service.dart';
 import 'admin_dashboard_screen.dart';
 import 'auth_screen.dart';
 import 'user_management_screen.dart';
@@ -282,6 +283,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onPressed: net.checkConnectivity,
                         child: const Text('Check'),
                       ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        ListenableBuilder(
+          listenable: DatabaseService.instance,
+          builder: (context, _) {
+            final db = DatabaseService.instance;
+            final syncText = switch (db.syncStatus) {
+              SyncStatus.syncing => 'Synchronizing database...',
+              SyncStatus.synced =>
+                'Synced (${db.pendingChanges} pending changes)',
+              SyncStatus.offline =>
+                'Offline — ${db.pendingChanges} changes queued locally',
+              SyncStatus.idle =>
+                'Local DB ready • ${db.pendingChanges} pending sync',
+            };
+            return Card(
+              child: ListTile(
+                leading: const Icon(Icons.storage_rounded),
+                title: const Text('Database & Sync'),
+                subtitle: Text(syncText),
+                trailing: TextButton(
+                  onPressed: db.syncStatus == SyncStatus.syncing
+                      ? null
+                      : () async {
+                          final ok = await db.synchronize();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'Database synchronized.'
+                                      : 'Offline — changes kept safely in local DB.',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                  child: const Text('Sync Now'),
+                ),
               ),
             );
           },

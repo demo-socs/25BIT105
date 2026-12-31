@@ -68,4 +68,47 @@ class Shelter {
       unitBreakdown: unitBreakdown,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'type': type,
+        'description': description,
+        'eligibility': eligibility,
+        'checkInPolicy': checkInPolicy,
+        'address': address,
+        'city': city,
+        'phone': phone,
+        'email': email,
+        'hours': hours,
+        'coordinator': coordinator,
+        'totalBeds': totalBeds,
+        'occupiedBeds': occupiedBeds,
+        'isAcceptingIntake': isAcceptingIntake,
+        'amenities': amenities,
+        'unitBreakdown': unitBreakdown,
+      };
+
+  factory Shelter.fromJson(Map<String, dynamic> json) {
+    final rawBreakdown = json['unitBreakdown'] as Map<String, dynamic>? ?? {};
+    return Shelter(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      type: json['type'] as String,
+      description: json['description'] as String,
+      eligibility: json['eligibility'] as String,
+      checkInPolicy: json['checkInPolicy'] as String,
+      address: json['address'] as String,
+      city: json['city'] as String,
+      phone: json['phone'] as String,
+      email: json['email'] as String,
+      hours: json['hours'] as String,
+      coordinator: json['coordinator'] as String,
+      totalBeds: json['totalBeds'] as int,
+      occupiedBeds: json['occupiedBeds'] as int,
+      isAcceptingIntake: json['isAcceptingIntake'] as bool,
+      amenities: List<String>.from(json['amenities'] as List? ?? const []),
+      unitBreakdown: rawBreakdown.map((k, v) => MapEntry(k, (v as num).toInt())),
+    );
+  }
 }

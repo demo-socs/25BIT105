@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/shelter.dart';
+import 'database_service.dart';
 
 class ShelterCheckEvent {
   final String shelterId;
@@ -18,7 +19,9 @@ class ShelterCheckEvent {
 }
 
 class ShelterService extends ChangeNotifier {
-  ShelterService._internal();
+  ShelterService._internal() {
+    _hydrateFromDb();
+  }
   static final ShelterService instance = ShelterService._internal();
 
   static const List<Shelter> sampleShelters = [
@@ -108,7 +111,23 @@ class ShelterService extends ChangeNotifier {
   final List<ShelterCheckEvent> _history = [];
 
   List<Shelter> get shelters => List.unmodifiable(_shelters);
-  List<ShelterCheckEvent> get history => List.unmodifiable(_history);
+  List<Shelter> get history => List.unmodifiable(_history);
+
+  void _hydrateFromDb() {
+    final rows = DatabaseService.instance.readTable('shelters');
+    if (rows.isNotEmpty) {
+      _shelters
+        ..clear()
+        ..addAll(rows.map(Shelter.fromJson));
+    }
+  }
+
+  void _persistShelters() {
+    DatabaseService.instance.writeTable(
+      'shelters',
+      _shelters.map((s) => s.toJson()).toList(),
+    );
+  }
 
   Shelter getById(String id) {
     return _shelters.firstWhere((s) => s.id == id);
@@ -132,6 +151,7 @@ class ShelterService extends ChangeNotifier {
       ),
     );
     notifyListeners();
+    _persistShelters();
     return true;
   }
 
@@ -153,6 +173,7 @@ class ShelterService extends ChangeNotifier {
       ),
     );
     notifyListeners();
+    _persistShelters();
     return true;
   }
 
@@ -172,12 +193,14 @@ class ShelterService extends ChangeNotifier {
       isAcceptingIntake: canAccept,
     );
     notifyListeners();
+    _persistShelters();
     return true;
   }
 
   void addShelter(Shelter shelter) {
     _shelters.insert(0, shelter);
     notifyListeners();
+    _persistShelters();
   }
 
   void toggleIntake(String shelterId) {
@@ -187,10 +210,12 @@ class ShelterService extends ChangeNotifier {
     if (s.availableBeds <= 0 && !s.isAcceptingIntake) return;
     _shelters[index] = s.copyWith(isAcceptingIntake: !s.isAcceptingIntake);
     notifyListeners();
+    _persistShelters();
   }
 
   void removeShelter(String shelterId) {
     _shelters.removeWhere((s) => s.id == shelterId);
     notifyListeners();
+    _persistShelters();
   }
 }
