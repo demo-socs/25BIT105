@@ -1,4 +1,4 @@
-package com.capora.app
+package com.capora.sheltermanagement
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.capora.app"
+    namespace = "com.capora.sheltermanagement"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.capora.app"
+        applicationId = "com.capora.sheltermanagement"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -59,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
           child: ListTile(
             leading: Icon(Icons.android_rounded),
             title: Text('Android Package'),
-            subtitle: Text('com.capora.app'),
+            subtitle: Text('com.capora.sheltermanagement'),
           ),
         ),
       ],
