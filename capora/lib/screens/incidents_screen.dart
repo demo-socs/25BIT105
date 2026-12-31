@@ -3,6 +3,7 @@ import '../models/incident_report.dart';
 import '../services/auth_service.dart';
 import '../services/incident_service.dart';
 import '../services/shelter_service.dart';
+import 'incident_history_screen.dart';
 
 class IncidentsScreen extends StatefulWidget {
   const IncidentsScreen({super.key});
@@ -224,7 +225,22 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
             : service.reports.where((r) => r.status == _statusFilter).toList();
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Incident Reporting')),
+          appBar: AppBar(
+            title: const Text('Incident Reporting'),
+            actions: [
+              IconButton(
+                tooltip: 'Incident History & Tracking',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const IncidentHistoryScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.history_rounded),
+              ),
+            ],
+          ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _showReportForm,
             icon: const Icon(Icons.report_problem_outlined),

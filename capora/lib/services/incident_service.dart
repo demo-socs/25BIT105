@@ -17,6 +17,18 @@ class IncidentService extends ChangeNotifier {
           'Backup LED fixture on floor 2 stairwell flickered during evening check.',
       reportedBy: 'Elena Vance',
       reportedAt: DateTime.now().subtract(const Duration(hours: 3)),
+      timeline: [
+        IncidentTimelineEntry(
+          status: IncidentStatus.open,
+          note: 'Incident reported by Elena Vance.',
+          timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+        ),
+        IncidentTimelineEntry(
+          status: IncidentStatus.investigating,
+          note: 'Maintenance team assigned to inspect ballast.',
+          timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+        ),
+      ],
     ),
     IncidentReport(
       id: 'inc-2',
@@ -29,6 +41,13 @@ class IncidentService extends ChangeNotifier {
           'Wet floor mat near entrance caused a minor slip; no injury, mat replaced.',
       reportedBy: 'Marcus Lin',
       reportedAt: DateTime.now().subtract(const Duration(hours: 1)),
+      timeline: [
+        IncidentTimelineEntry(
+          status: IncidentStatus.open,
+          note: 'Incident reported by Marcus Lin.',
+          timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+        ),
+      ],
     ),
   ];
 
@@ -42,23 +61,31 @@ class IncidentService extends ChangeNotifier {
     required String description,
     required String reportedBy,
   }) {
+    final now = DateTime.now();
     _reports.insert(
       0,
       IncidentReport(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        id: now.microsecondsSinceEpoch.toString(),
         title: title.trim(),
         shelterName: shelterName,
         category: category,
         severity: severity,
         description: description.trim(),
         reportedBy: reportedBy.trim(),
-        reportedAt: DateTime.now(),
+        reportedAt: now,
+        timeline: [
+          IncidentTimelineEntry(
+            status: IncidentStatus.open,
+            note: 'Incident reported by ${reportedBy.trim()}.',
+            timestamp: now,
+          ),
+        ],
       ),
     );
     notifyListeners();
   }
 
-  void advanceStatus(String id) {
+  void advanceStatus(String id, {String? note}) {
     final index = _reports.indexWhere((r) => r.id == id);
     if (index == -1) return;
     final current = _reports[index];
@@ -67,7 +94,17 @@ class IncidentService extends ChangeNotifier {
       IncidentStatus.investigating => IncidentStatus.resolved,
       IncidentStatus.resolved => IncidentStatus.open,
     };
-    _reports[index] = current.copyWith(status: next);
+    final entry = IncidentTimelineEntry(
+      status: next,
+      note: (note != null && note.trim().isNotEmpty)
+          ? note.trim()
+          : 'Status updated to ${next.name}.',
+      timestamp: DateTime.now(),
+    );
+    _reports[index] = current.copyWith(
+      status: next,
+      timeline: [...current.timeline, entry],
+    );
     notifyListeners();
   }
 }

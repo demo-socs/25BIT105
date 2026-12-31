@@ -2,6 +2,18 @@ enum IncidentSeverity { low, medium, high, critical }
 
 enum IncidentStatus { open, investigating, resolved }
 
+class IncidentTimelineEntry {
+  final IncidentStatus status;
+  final String note;
+  final DateTime timestamp;
+
+  const IncidentTimelineEntry({
+    required this.status,
+    required this.note,
+    required this.timestamp,
+  });
+}
+
 class IncidentReport {
   final String id;
   final String title;
@@ -12,6 +24,7 @@ class IncidentReport {
   final String description;
   final String reportedBy;
   final DateTime reportedAt;
+  final List<IncidentTimelineEntry> timeline;
 
   const IncidentReport({
     required this.id,
@@ -23,9 +36,13 @@ class IncidentReport {
     required this.description,
     required this.reportedBy,
     required this.reportedAt,
+    this.timeline = const [],
   });
 
-  IncidentReport copyWith({IncidentStatus? status}) {
+  IncidentReport copyWith({
+    IncidentStatus? status,
+    List<IncidentTimelineEntry>? timeline,
+  }) {
     return IncidentReport(
       id: id,
       title: title,
@@ -36,6 +53,7 @@ class IncidentReport {
       description: description,
       reportedBy: reportedBy,
       reportedAt: reportedAt,
+      timeline: timeline ?? this.timeline,
     );
   }
 }
