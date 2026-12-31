@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'auth_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
   final int totalTasks;
@@ -17,8 +17,137 @@ class ProfileScreen extends StatelessWidget {
   });
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> _showEditProfileSheet(AuthUser? user) async {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController(text: user?.name ?? '');
+    final roleCtrl = TextEditingController(text: user?.role ?? 'Coordinator');
+    final phoneCtrl = TextEditingController(text: user?.phone ?? '');
+    final orgCtrl = TextEditingController(text: user?.organization ?? '');
+    final bioCtrl = TextEditingController(text: user?.bio ?? '');
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            8,
+            20,
+            MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Edit Personal Information',
+                    style: Theme.of(sheetCtx).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      prefixIcon: Icon(Icons.person_outline_rounded),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'Name is required'
+                            : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: roleCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Role / Title',
+                      prefixIcon: Icon(Icons.badge_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone Number',
+                      prefixIcon: Icon(Icons.phone_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: orgCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Shelter / Organization',
+                      prefixIcon: Icon(Icons.apartment_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: bioCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Bio',
+                      prefixIcon: Icon(Icons.notes_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: () {
+                      if (!(formKey.currentState?.validate() ?? false)) return;
+                      final res = AuthService.instance.updateProfile(
+                        name: nameCtrl.text,
+                        role: roleCtrl.text,
+                        phone: phoneCtrl.text,
+                        organization: orgCtrl.text,
+                        bio: bioCtrl.text,
+                      );
+                      Navigator.of(sheetCtx).pop();
+                      if (mounted) {
+                        setState(() {});
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              res.success
+                                  ? 'Profile updated.'
+                                  : (res.error ?? 'Could not update profile.'),
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.save_outlined),
+                    label: const Text('Save Changes'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    nameCtrl.dispose();
+    roleCtrl.dispose();
+    phoneCtrl.dispose();
+    orgCtrl.dispose();
+    bioCtrl.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final user = AuthService.instance.currentUser;
+    final scheme = Theme.of(context).colorScheme;
+    final initials = (user?.name.isNotEmpty ?? false)
+        ? user!.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w[0]).join().toUpperCase()
+        : 'CU';
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -28,9 +157,17 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Row(
               children: [
-                const CircleAvatar(
-                  radius: 28,
-                  child: Icon(Icons.person_rounded, size: 28),
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: scheme.primaryContainer,
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -43,10 +180,22 @@ class ProfileScreen extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                       ),
-                      if (user != null) Text('${user.role} • ${user.email}'),
-                      Text('$completedTasks / $totalTasks items completed'),
+                      if (user != null)
+                        Text(
+                          '${user.role} • ${user.email}',
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${widget.completedTasks} / ${widget.totalTasks} items completed',
+                      ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Edit profile',
+                  onPressed: () => _showEditProfileSheet(user),
+                  icon: const Icon(Icons.edit_outlined),
                 ),
               ],
             ),
@@ -54,11 +203,43 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.phone_outlined),
+                title: const Text('Phone'),
+                subtitle: Text(
+                  (user?.phone.isNotEmpty ?? false) ? user!.phone : 'Not set',
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.apartment_rounded),
+                title: const Text('Organization'),
+                subtitle: Text(
+                  (user?.organization.isNotEmpty ?? false)
+                      ? user!.organization
+                      : 'Not set',
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.notes_rounded),
+                title: const Text('Bio'),
+                subtitle: Text(
+                  (user?.bio.isNotEmpty ?? false) ? user!.bio : 'Not set',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
           child: SwitchListTile(
             title: const Text('Dark Mode'),
             subtitle: const Text('Switch between light and dark theme'),
-            value: isDarkMode,
-            onChanged: (_) => onToggleTheme(),
+            value: widget.isDarkMode,
+            onChanged: (_) => widget.onToggleTheme(),
           ),
         ),
         const SizedBox(height: 12),
@@ -79,8 +260,8 @@ class ProfileScreen extends StatelessWidget {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (_) => AuthScreen(
-                    onToggleTheme: onToggleTheme,
-                    isDarkMode: isDarkMode,
+                    onToggleTheme: widget.onToggleTheme,
+                    isDarkMode: widget.isDarkMode,
                   ),
                 ),
               );

@@ -6,6 +6,9 @@ class AuthUser {
   final String name;
   final String email;
   final String role;
+  final String phone;
+  final String organization;
+  final String bio;
   final Uint8List salt;
   final Uint8List passwordHash;
 
@@ -13,9 +16,31 @@ class AuthUser {
     required this.name,
     required this.email,
     required this.role,
+    this.phone = '',
+    this.organization = '',
+    this.bio = '',
     required this.salt,
     required this.passwordHash,
   });
+
+  AuthUser copyWith({
+    String? name,
+    String? role,
+    String? phone,
+    String? organization,
+    String? bio,
+  }) {
+    return AuthUser(
+      name: name ?? this.name,
+      email: email,
+      role: role ?? this.role,
+      phone: phone ?? this.phone,
+      organization: organization ?? this.organization,
+      bio: bio ?? this.bio,
+      salt: salt,
+      passwordHash: passwordHash,
+    );
+  }
 }
 
 class AuthResult {
@@ -57,6 +82,9 @@ class AuthService {
       email: 'admin@capora.app',
       password: 'Capora@2026',
       role: 'Shelter Admin',
+      phone: '+1 (555) 234-8910',
+      organization: 'Capora Central Shelter',
+      bio: 'Coordinating daily shelter intake, safety, and operations.',
       autoSignIn: false,
     );
   }
@@ -108,6 +136,9 @@ class AuthService {
     required String email,
     required String password,
     String role = 'Coordinator',
+    String phone = '',
+    String organization = '',
+    String bio = '',
     bool autoSignIn = true,
   }) {
     final normalizedEmail = email.trim().toLowerCase();
@@ -133,6 +164,9 @@ class AuthService {
       name: trimmedName,
       email: normalizedEmail,
       role: role,
+      phone: phone.trim(),
+      organization: organization.trim(),
+      bio: bio.trim(),
       salt: salt,
       passwordHash: hash,
     );
@@ -183,6 +217,33 @@ class AuthService {
       _lockoutUntil[email] = now.add(_lockoutDuration);
       _failedAttempts[email] = 0;
     }
+  }
+
+  AuthResult updateProfile({
+    required String name,
+    required String role,
+    required String phone,
+    required String organization,
+    required String bio,
+  }) {
+    final current = _currentUser;
+    if (current == null) {
+      return AuthResult.fail('No signed-in user.');
+    }
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      return AuthResult.fail('Full name cannot be empty.');
+    }
+    final updated = current.copyWith(
+      name: trimmedName,
+      role: role.trim().isEmpty ? current.role : role.trim(),
+      phone: phone.trim(),
+      organization: organization.trim(),
+      bio: bio.trim(),
+    );
+    _users[updated.email] = updated;
+    _currentUser = updated;
+    return AuthResult.ok(updated);
   }
 
   void logout() {
