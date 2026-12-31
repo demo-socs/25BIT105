@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:capora/main.dart';
 
 void main() {
-  testWidgets('Capora app renders splash and navigates to shell', (
+  testWidgets('Capora splash transitions to onboarding and app shell', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CaporaApp());
@@ -12,7 +12,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Welcome to Capora'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 }
