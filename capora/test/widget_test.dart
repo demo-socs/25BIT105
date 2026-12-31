@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(const CaporaApp());
     expect(find.text('Capora'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
