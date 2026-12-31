@@ -35,6 +35,8 @@ class AlertService extends ChangeNotifier {
 
   List<EmergencyAlert> get alerts => List.unmodifiable(_alerts);
   int get unreadCount => _alerts.where((a) => !a.isRead).length;
+  List<EmergencyAlert> get unreadAlerts =>
+      _alerts.where((a) => !a.isRead).toList();
 
   void broadcastAlert({
     required String title,
