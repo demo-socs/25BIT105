@@ -4,12 +4,14 @@ class StatusBadge extends StatelessWidget {
   final String label;
   final Color color;
   final Color? backgroundColor;
+  final IconData? icon;
 
   const StatusBadge({
     super.key,
     required this.label,
     required this.color,
     this.backgroundColor,
+    this.icon,
   });
 
   @override
@@ -20,13 +22,22 @@ class StatusBadge extends StatelessWidget {
         color: backgroundColor ?? color.withAlpha(28),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
