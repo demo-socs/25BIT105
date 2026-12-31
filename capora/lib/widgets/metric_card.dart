@@ -5,6 +5,7 @@ class MetricCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color accent;
+  final String? subtitle;
 
   const MetricCard({
     super.key,
@@ -12,6 +13,7 @@ class MetricCard extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.accent,
+    this.subtitle,
   });
 
   @override
@@ -39,6 +41,13 @@ class MetricCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.labelSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ),
           ],
