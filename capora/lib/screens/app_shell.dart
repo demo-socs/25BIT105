@@ -4,6 +4,7 @@ import 'activity_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import 'shelters_screen.dart';
 
 class AppShell extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -181,6 +182,7 @@ class _AppShellState extends State<AppShell> {
         onDeleteTask: _deleteTask,
       ),
       ExploreScreen(tasks: _tasks),
+      const SheltersScreen(),
       ActivityScreen(tasks: _tasks),
       ProfileScreen(
         isDarkMode: widget.isDarkMode,
@@ -231,6 +233,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
             label: 'Explore',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.home_work_outlined),
+            selectedIcon: Icon(Icons.home_work_rounded),
+            label: 'Shelters',
           ),
           NavigationDestination(
             icon: Icon(Icons.insights_outlined),
