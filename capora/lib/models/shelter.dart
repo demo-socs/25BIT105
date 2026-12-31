@@ -39,6 +39,7 @@ class Shelter {
 
   int get availableBeds => (totalBeds - occupiedBeds).clamp(0, totalBeds);
   double get occupancyRate => totalBeds == 0 ? 0.0 : occupiedBeds / totalBeds;
+  int get occupancyPercent => (occupancyRate * 100).round();
 
   Shelter copyWith({
     int? totalBeds,
