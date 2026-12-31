@@ -3,6 +3,8 @@ import '../models/shelter.dart';
 import '../services/shelter_service.dart';
 import 'shelter_detail_screen.dart';
 
+enum AvailabilityFilter { all, available, full }
+
 class SheltersScreen extends StatefulWidget {
   const SheltersScreen({super.key});
 
@@ -13,12 +15,13 @@ class SheltersScreen extends StatefulWidget {
 class _SheltersScreenState extends State<SheltersScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
-  String _selectedFilter = 'All';
+  String _selectedType = 'All';
   String _selectedLocation = 'All Locations';
+  AvailabilityFilter _availability = AvailabilityFilter.all;
+  final Set<String> _selectedFacilities = {};
 
-  static const List<String> _filters = [
+  static const List<String> _types = [
     'All',
-    'Accepting',
     'Emergency',
     'Family',
     'Medical',
@@ -32,9 +35,138 @@ class _SheltersScreenState extends State<SheltersScreen> {
   }
 
   List<String> get _locations {
-    final cities = ShelterService.sampleShelters.map((s) => s.city).toSet().toList()
-      ..sort();
+    final cities =
+        ShelterService.sampleShelters.map((s) => s.city).toSet().toList()..sort();
     return ['All Locations', ...cities];
+  }
+
+  List<String> get _allFacilities {
+    final facilities = <String>{};
+    for (final s in ShelterService.sampleShelters) {
+      facilities.addAll(s.amenities);
+    }
+    return facilities.toList()..sort();
+  }
+
+  void _resetFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedType = 'All';
+      _selectedLocation = 'All Locations';
+      _availability = AvailabilityFilter.all;
+      _selectedFacilities.clear();
+    });
+  }
+
+  Future<void> _showFacilityFilterSheet() async {
+    final allFacilities = _allFacilities;
+    final tempSelected = Set<String>.from(_selectedFacilities);
+    var tempAvailability = _availability;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Availability & Facilities',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setModalState(() {
+                            tempAvailability = AvailabilityFilter.all;
+                            tempSelected.clear();
+                          });
+                        },
+                        child: const Text('Clear'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Availability',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<AvailabilityFilter>(
+                    segments: const [
+                      ButtonSegment(
+                        value: AvailabilityFilter.all,
+                        label: Text('All'),
+                      ),
+                      ButtonSegment(
+                        value: AvailabilityFilter.available,
+                        label: Text('Available'),
+                      ),
+                      ButtonSegment(
+                        value: AvailabilityFilter.full,
+                        label: Text('Full'),
+                      ),
+                    ],
+                    selected: {tempAvailability},
+                    onSelectionChanged: (sel) {
+                      setModalState(() => tempAvailability = sel.first);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Required Facilities',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: allFacilities.map((facility) {
+                      final selected = tempSelected.contains(facility);
+                      return FilterChip(
+                        label: Text(facility),
+                        selected: selected,
+                        onSelected: (val) {
+                          setModalState(() {
+                            if (val) {
+                              tempSelected.add(facility);
+                            } else {
+                              tempSelected.remove(facility);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () {
+                      setState(() {
+                        _availability = tempAvailability;
+                        _selectedFacilities
+                          ..clear()
+                          ..addAll(tempSelected);
+                      });
+                      Navigator.of(sheetCtx).pop();
+                    },
+                    child: const Text('Apply Filters'),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -50,33 +182,63 @@ class _SheltersScreenState extends State<SheltersScreen> {
           s.address.toLowerCase().contains(q);
       final matchesLocation =
           _selectedLocation == 'All Locations' || s.city == _selectedLocation;
-      final matchesFilter = _selectedFilter == 'All' ||
-          (_selectedFilter == 'Accepting' && s.isAcceptingIntake) ||
-          s.type == _selectedFilter;
-      return matchesQuery && matchesLocation && matchesFilter;
+      final matchesType = _selectedType == 'All' || s.type == _selectedType;
+      final matchesAvailability = switch (_availability) {
+        AvailabilityFilter.all => true,
+        AvailabilityFilter.available =>
+          s.isAcceptingIntake && s.availableBeds > 0,
+        AvailabilityFilter.full => !s.isAcceptingIntake || s.availableBeds == 0,
+      };
+      final matchesFacilities = _selectedFacilities.every(
+        (f) => s.amenities.contains(f),
+      );
+      return matchesQuery &&
+          matchesLocation &&
+          matchesType &&
+          matchesAvailability &&
+          matchesFacilities;
     }).toList();
+
+    final activeFilterCount = _selectedFacilities.length +
+        (_availability != AvailabilityFilter.all ? 1 : 0);
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: 'Search by shelter name or location...',
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: _query.isNotEmpty
-                  ? IconButton(
-                      tooltip: 'Clear search',
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                    )
-                  : null,
-            ),
-            onChanged: (value) => setState(() => _query = value.trim()),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search by shelter name or location...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (value) => setState(() => _query = value.trim()),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Badge(
+                isLabelVisible: activeFilterCount > 0,
+                label: Text('$activeFilterCount'),
+                child: IconButton.filledTonal(
+                  tooltip: 'Filter availability & facilities',
+                  onPressed: _showFacilityFilterSheet,
+                  icon: const Icon(Icons.tune_rounded),
+                ),
+              ),
+            ],
           ),
         ),
         Padding(
@@ -120,14 +282,14 @@ class _SheltersScreenState extends State<SheltersScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            itemCount: _filters.length,
+            itemCount: _types.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
-              final filter = _filters[index];
+              final type = _types[index];
               return FilterChip(
-                label: Text(filter),
-                selected: _selectedFilter == filter,
-                onSelected: (_) => setState(() => _selectedFilter = filter),
+                label: Text(type),
+                selected: _selectedType == type,
+                onSelected: (_) => setState(() => _selectedType = type),
               );
             },
           ),
@@ -141,14 +303,7 @@ class _SheltersScreenState extends State<SheltersScreen> {
                       const Text('No matching shelters found.'),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {
-                            _query = '';
-                            _selectedFilter = 'All';
-                            _selectedLocation = 'All Locations';
-                          });
-                        },
+                        onPressed: _resetFilters,
                         child: const Text('Reset filters'),
                       ),
                     ],
