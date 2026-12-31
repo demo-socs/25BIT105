@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
 import '../services/shelter_service.dart';
 import 'evacuation_screen.dart';
+import 'incidents_screen.dart';
 import 'preparedness_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -249,6 +250,22 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const EvacuationScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.report_problem_outlined, color: scheme.secondary),
+                title: const Text('Incident Reporting'),
+                subtitle: const Text('Submit & track validated safety incident reports'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const IncidentsScreen(),
                     ),
                   );
                 },
