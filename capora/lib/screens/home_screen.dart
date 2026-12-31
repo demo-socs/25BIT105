@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
 import '../services/shelter_service.dart';
+import 'preparedness_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final List<CaporaTask> tasks;
@@ -218,6 +219,22 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.health_and_safety_rounded, color: scheme.primary),
+                title: const Text('Emergency Preparedness Checklist'),
+                subtitle: const Text('Review water, medical, power & safety readiness'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PreparednessScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 18),
