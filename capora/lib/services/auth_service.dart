@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+enum UserRole { admin, coordinator, viewer }
+
 class AuthUser {
   final String name;
   final String email;
   final String role;
+  final UserRole userRole;
   final String phone;
   final String organization;
   final String bio;
@@ -16,6 +19,7 @@ class AuthUser {
     required this.name,
     required this.email,
     required this.role,
+    this.userRole = UserRole.coordinator,
     this.phone = '',
     this.organization = '',
     this.bio = '',
@@ -23,9 +27,17 @@ class AuthUser {
     required this.passwordHash,
   });
 
+  bool get canManageShelters => userRole == UserRole.admin;
+  bool get canManageUsers => userRole == UserRole.admin;
+  bool get canCheckInOut =>
+      userRole == UserRole.admin || userRole == UserRole.coordinator;
+  bool get canBroadcastAlerts =>
+      userRole == UserRole.admin || userRole == UserRole.coordinator;
+
   AuthUser copyWith({
     String? name,
     String? role,
+    UserRole? userRole,
     String? phone,
     String? organization,
     String? bio,
@@ -34,6 +46,7 @@ class AuthUser {
       name: name ?? this.name,
       email: email,
       role: role ?? this.role,
+      userRole: userRole ?? this.userRole,
       phone: phone ?? this.phone,
       organization: organization ?? this.organization,
       bio: bio ?? this.bio,
@@ -75,6 +88,7 @@ class AuthService {
 
   AuthUser? _currentUser;
   AuthUser? get currentUser => _currentUser;
+  List<AuthUser> get allUsers => List.unmodifiable(_users.values);
 
   void _seedDefaultUsers() {
     register(
@@ -82,9 +96,21 @@ class AuthService {
       email: 'admin@capora.app',
       password: 'Capora@2026',
       role: 'Shelter Admin',
+      userRole: UserRole.admin,
       phone: '+1 (555) 234-8910',
       organization: 'Capora Central Shelter',
       bio: 'Coordinating daily shelter intake, safety, and operations.',
+      autoSignIn: false,
+    );
+    register(
+      name: 'Marcus Lin',
+      email: 'coordinator@capora.app',
+      password: 'Capora@2026',
+      role: 'Site Coordinator',
+      userRole: UserRole.coordinator,
+      phone: '+1 (555) 391-4420',
+      organization: 'Harborview Family Shelter',
+      bio: 'Managing family intake and resident support.',
       autoSignIn: false,
     );
   }
@@ -136,6 +162,7 @@ class AuthService {
     required String email,
     required String password,
     String role = 'Coordinator',
+    UserRole userRole = UserRole.coordinator,
     String phone = '',
     String organization = '',
     String bio = '',
@@ -164,6 +191,7 @@ class AuthService {
       name: trimmedName,
       email: normalizedEmail,
       role: role,
+      userRole: userRole,
       phone: phone.trim(),
       organization: organization.trim(),
       bio: bio.trim(),
@@ -244,6 +272,29 @@ class AuthService {
     _users[updated.email] = updated;
     _currentUser = updated;
     return AuthResult.ok(updated);
+  }
+
+  bool updateUserRole(String email, UserRole newRole) {
+    final key = email.trim().toLowerCase();
+    final existing = _users[key];
+    if (existing == null) return false;
+    final label = switch (newRole) {
+      UserRole.admin => 'Shelter Admin',
+      UserRole.coordinator => 'Coordinator',
+      UserRole.viewer => 'Viewer',
+    };
+    final updated = existing.copyWith(userRole: newRole, role: label);
+    _users[key] = updated;
+    if (_currentUser?.email == key) {
+      _currentUser = updated;
+    }
+    return true;
+  }
+
+  bool deleteUser(String email) {
+    final key = email.trim().toLowerCase();
+    if (_currentUser?.email == key) return false;
+    return _users.remove(key) != null;
   }
 
   void logout() {

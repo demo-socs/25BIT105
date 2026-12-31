@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/emergency_alert.dart';
 import '../services/alert_service.dart';
+import '../services/auth_service.dart';
 
 class AlertsScreen extends StatefulWidget {
   const AlertsScreen({super.key});
@@ -154,11 +155,14 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: _showBroadcastDialog,
-            icon: const Icon(Icons.campaign_rounded),
-            label: const Text('Broadcast'),
-          ),
+          floatingActionButton:
+              (AuthService.instance.currentUser?.canBroadcastAlerts ?? false)
+                  ? FloatingActionButton.extended(
+                      onPressed: _showBroadcastDialog,
+                      icon: const Icon(Icons.campaign_rounded),
+                      label: const Text('Broadcast'),
+                    )
+                  : null,
           body: Column(
             children: [
               SizedBox(

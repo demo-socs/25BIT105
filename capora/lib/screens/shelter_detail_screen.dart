@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/shelter.dart';
+import '../services/auth_service.dart';
 import '../services/shelter_service.dart';
 
 class ShelterDetailScreen extends StatelessWidget {
@@ -199,16 +200,20 @@ class ShelterDetailScreen extends StatelessWidget {
       builder: (context, _) {
         final current = ShelterService.instance.getById(shelter.id);
         final available = current.availableBeds;
+        final user = AuthService.instance.currentUser;
+        final canManage = user?.canManageShelters ?? false;
+        final canCheck = user?.canCheckInOut ?? false;
 
         return Scaffold(
           appBar: AppBar(
             title: Text(current.name),
             actions: [
-              IconButton(
-                tooltip: 'Manage Capacity',
-                onPressed: () => _showCapacitySheet(context, current),
-                icon: const Icon(Icons.tune_rounded),
-              ),
+              if (canManage)
+                IconButton(
+                  tooltip: 'Manage Capacity',
+                  onPressed: () => _showCapacitySheet(context, current),
+                  icon: const Icon(Icons.tune_rounded),
+                ),
             ],
           ),
           body: ListView(
@@ -277,38 +282,41 @@ class ShelterDetailScreen extends StatelessWidget {
                           minHeight: 8,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: available > 0
-                                  ? () => _handleCheckAction(
-                                        context,
-                                        current,
-                                        isCheckIn: true,
-                                      )
-                                  : null,
-                              icon: const Icon(Icons.login_rounded, size: 18),
-                              label: const Text('Check In'),
+                      if (canCheck) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: available > 0
+                                    ? () => _handleCheckAction(
+                                          context,
+                                          current,
+                                          isCheckIn: true,
+                                        )
+                                    : null,
+                                icon: const Icon(Icons.login_rounded, size: 18),
+                                label: const Text('Check In'),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: current.occupiedBeds > 0
-                                  ? () => _handleCheckAction(
-                                        context,
-                                        current,
-                                        isCheckIn: false,
-                                      )
-                                  : null,
-                              icon: const Icon(Icons.logout_rounded, size: 18),
-                              label: const Text('Check Out'),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: current.occupiedBeds > 0
+                                    ? () => _handleCheckAction(
+                                          context,
+                                          current,
+                                          isCheckIn: false,
+                                        )
+                                    : null,
+                                icon:
+                                    const Icon(Icons.logout_rounded, size: 18),
+                                label: const Text('Check Out'),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Row(
                         children: [
