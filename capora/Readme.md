@@ -1,10 +1,22 @@
 # Capora
 
-A complete Flutter Android application built with Dart and Material 3.
+A complete Flutter Android application (`com.capora.sheltermanagement`) for shelter management, emergency readiness, and incident tracking.
 
-## Structure
-- `lib/main.dart` — Application entry point
-- `lib/theme/app_theme.dart` — Light & Dark Material 3 theme
-- `lib/models/capora_task.dart` — Core data model
-- `lib/screens/` — Splash, App Shell, Home, Explore, Activity, and Profile screens
-- `test/widget_test.dart` — Widget tests
+## Features
+- Responsive Splash & 3-step Onboarding
+- Secure Registration & Login (16-byte `Random.secure()` salt, iterated SHA-256, lockout protection)
+- Role-Based Access Control (Admin, Coordinator, Viewer) & User Management
+- Shelter Dashboard (Total Capacity, Occupied Spaces, Available Spaces)
+- Searchable & Filterable Shelter Directory (by name, location, availability, and facilities)
+- Detailed Shelter Pages with live Check-In / Check-Out & Capacity Management
+- Emergency Alerts & Notifications, Preparedness Checklist, Evacuation Safety Guide
+- Validated Incident Reporting & Incident History/Tracking Timeline
+- Emergency Contacts, Safety Resources & Offline Safety Vault
+- Android 5.0+ (API 21+) & Multi-Network Reachability Support
+
+## Build & Test
+```bash
+flutter pub get
+flutter test
+flutter build apk --release
+```

@@ -7,6 +7,8 @@ class ConnectivityService extends ChangeNotifier {
   ConnectivityService._internal();
   static final ConnectivityService instance = ConnectivityService._internal();
 
+  static const List<String> _probeHosts = ['dns.google', 'example.com'];
+
   NetworkState _state = NetworkState.unknown;
   DateTime? _lastChecked;
   bool _isChecking = false;
@@ -20,12 +22,17 @@ class ConnectivityService extends ChangeNotifier {
     notifyListeners();
 
     var connected = false;
-    try {
-      final result = await InternetAddress.lookup('example.com')
-          .timeout(const Duration(seconds: 4));
-      connected = result.isNotEmpty && result.first.rawAddress.isNotEmpty;
-    } catch (_) {
-      connected = false;
+    for (final host in _probeHosts) {
+      try {
+        final result = await InternetAddress.lookup(host)
+            .timeout(const Duration(seconds: 3));
+        if (result.isNotEmpty && result.first.rawAddress.isNotEmpty) {
+          connected = true;
+          break;
+        }
+      } catch (_) {
+        // Try next probe host for carrier/firewall resilience.
+      }
     }
 
     _state = connected ? NetworkState.online : NetworkState.offline;

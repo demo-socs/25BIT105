@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:capora/main.dart';
 
 void main() {
-  testWidgets('Capora flow: splash -> onboarding -> auth -> app shell', (
+  testWidgets('Capora end-to-end navigation & shelter tabs', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CaporaApp());
@@ -23,5 +23,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Shelter Dashboard'), findsOneWidget);
+
+    await tester.tap(find.text('Shelters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Capora Central Haven'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Network Connectivity'), findsOneWidget);
   });
 }
