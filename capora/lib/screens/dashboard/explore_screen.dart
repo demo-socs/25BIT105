@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/capora_task.dart';
+import '../../models/capora_task.dart';
 
 class ExploreScreen extends StatefulWidget {
   final List<CaporaTask> tasks;

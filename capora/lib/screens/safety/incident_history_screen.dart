@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/incident_report.dart';
-import '../services/incident_service.dart';
+import '../../models/incident_report.dart';
+import '../../services/incident_service.dart';
 
 class IncidentHistoryScreen extends StatefulWidget {
   const IncidentHistoryScreen({super.key});

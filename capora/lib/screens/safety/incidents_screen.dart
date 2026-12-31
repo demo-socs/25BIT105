@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../models/incident_report.dart';
-import '../services/auth_service.dart';
-import '../services/incident_service.dart';
-import '../services/shelter_service.dart';
+import '../../models/incident_report.dart';
+import '../../services/auth_service.dart';
+import '../../services/incident_service.dart';
+import '../../services/shelter_service.dart';
 import 'incident_history_screen.dart';
 
 class IncidentsScreen extends StatefulWidget {

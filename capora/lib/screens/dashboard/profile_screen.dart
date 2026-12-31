@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../services/connectivity_service.dart';
-import '../services/database_service.dart';
-import 'admin_dashboard_screen.dart';
-import 'auth_screen.dart';
-import 'user_management_screen.dart';
+import '../../services/auth_service.dart';
+import '../../services/connectivity_service.dart';
+import '../../services/database_service.dart';
+import '../admin/admin_dashboard_screen.dart';
+import '../auth/auth_screen.dart';
+import '../admin/user_management_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool isDarkMode;

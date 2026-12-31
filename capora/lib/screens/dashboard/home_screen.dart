@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../models/capora_task.dart';
-import '../services/shelter_service.dart';
-import 'emergency_resources_screen.dart';
-import 'evacuation_screen.dart';
-import 'incidents_screen.dart';
-import 'offline_safety_screen.dart';
-import 'preparedness_screen.dart';
+import '../../models/capora_task.dart';
+import '../../services/shelter_service.dart';
+import '../safety/emergency_resources_screen.dart';
+import '../safety/evacuation_screen.dart';
+import '../safety/incidents_screen.dart';
+import '../safety/offline_safety_screen.dart';
+import '../safety/preparedness_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final List<CaporaTask> tasks;

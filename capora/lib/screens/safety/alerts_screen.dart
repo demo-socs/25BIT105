@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../models/emergency_alert.dart';
-import '../services/alert_service.dart';
-import '../services/auth_service.dart';
+import '../../models/emergency_alert.dart';
+import '../../services/alert_service.dart';
+import '../../services/auth_service.dart';
 
 class AlertsScreen extends StatefulWidget {
   const AlertsScreen({super.key});

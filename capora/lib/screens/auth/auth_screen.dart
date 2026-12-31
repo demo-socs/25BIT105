@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import 'app_shell.dart';
+import '../../services/auth_service.dart';
+import '../dashboard/app_shell.dart';
 
 class AuthScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;

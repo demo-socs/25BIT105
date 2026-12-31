@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/offline_safety_service.dart';
-import '../services/shelter_service.dart';
+import '../../services/offline_safety_service.dart';
+import '../../services/shelter_service.dart';
 
 class OfflineSafetyScreen extends StatelessWidget {
   const OfflineSafetyScreen({super.key});

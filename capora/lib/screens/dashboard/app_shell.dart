@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../models/capora_task.dart';
-import '../services/alert_service.dart';
+import '../../models/capora_task.dart';
+import '../../services/alert_service.dart';
 import 'activity_screen.dart';
-import 'alerts_screen.dart';
+import '../safety/alerts_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
-import 'shelters_screen.dart';
+import '../shelters/shelters_screen.dart';
 
 class AppShell extends StatefulWidget {
   final VoidCallback onToggleTheme;

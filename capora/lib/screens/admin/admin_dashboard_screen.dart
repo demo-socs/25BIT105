@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../models/incident_report.dart';
-import '../models/shelter.dart';
-import '../services/alert_service.dart';
-import '../services/incident_service.dart';
-import '../services/shelter_service.dart';
-import 'shelter_detail_screen.dart';
+import '../../models/incident_report.dart';
+import '../../models/shelter.dart';
+import '../../services/alert_service.dart';
+import '../../services/incident_service.dart';
+import '../../services/shelter_service.dart';
+import '../shelters/shelter_detail_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});

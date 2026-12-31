@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/shelter.dart';
-import '../services/shelter_service.dart';
+import '../../models/shelter.dart';
+import '../../services/shelter_service.dart';
 import 'shelter_detail_screen.dart';
 
 enum AvailabilityFilter { all, available, full }
