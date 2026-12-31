@@ -174,4 +174,23 @@ class ShelterService extends ChangeNotifier {
     notifyListeners();
     return true;
   }
+
+  void addShelter(Shelter shelter) {
+    _shelters.insert(0, shelter);
+    notifyListeners();
+  }
+
+  void toggleIntake(String shelterId) {
+    final index = _shelters.indexWhere((s) => s.id == shelterId);
+    if (index == -1) return;
+    final s = _shelters[index];
+    if (s.availableBeds <= 0 && !s.isAcceptingIntake) return;
+    _shelters[index] = s.copyWith(isAcceptingIntake: !s.isAcceptingIntake);
+    notifyListeners();
+  }
+
+  void removeShelter(String shelterId) {
+    _shelters.removeWhere((s) => s.id == shelterId);
+    notifyListeners();
+  }
 }

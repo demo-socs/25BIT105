@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import 'admin_dashboard_screen.dart';
 import 'auth_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -248,6 +249,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             leading: Icon(Icons.android_rounded),
             title: Text('Android Package'),
             subtitle: Text('com.capora.sheltermanagement'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.admin_panel_settings_outlined),
+            title: const Text('Admin Shelter Console'),
+            subtitle: const Text('Add, edit, toggle intake & manage shelters'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AdminDashboardScreen(),
+                ),
+              );
+            },
           ),
         ),
         const SizedBox(height: 12),
