@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
 import '../services/shelter_service.dart';
+import 'emergency_resources_screen.dart';
 import 'evacuation_screen.dart';
 import 'incidents_screen.dart';
 import 'preparedness_screen.dart';
@@ -266,6 +267,22 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const IncidentsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.local_hospital_rounded, color: Colors.teal),
+                title: const Text('Emergency Contacts & Resources'),
+                subtitle: const Text('24/7 dispatch numbers, radio channels & safety guides'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const EmergencyResourcesScreen(),
                     ),
                   );
                 },
