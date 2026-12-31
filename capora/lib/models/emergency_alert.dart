@@ -1,5 +1,9 @@
 enum AlertSeverity { info, warning, critical }
 
+extension AlertSeverityLabel on AlertSeverity {
+  String get displayLabel => name.toUpperCase();
+}
+
 class EmergencyAlert {
   final String id;
   final String title;
