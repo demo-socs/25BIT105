@@ -52,6 +52,8 @@ class IncidentService extends ChangeNotifier {
   ];
 
   List<IncidentReport> get reports => List.unmodifiable(_reports);
+  int get activeCount =>
+      _reports.where((r) => r.status != IncidentStatus.resolved).length;
 
   void addReport({
     required String title,
