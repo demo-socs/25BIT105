@@ -133,6 +133,19 @@ class ShelterService extends ChangeNotifier {
     return _shelters.firstWhere((s) => s.id == id);
   }
 
+  List<Shelter> search(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return shelters;
+    return _shelters
+        .where(
+          (s) =>
+              s.name.toLowerCase().contains(q) ||
+              s.city.toLowerCase().contains(q) ||
+              s.address.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
   bool checkIn(String shelterId, {String guestName = 'Walk-in Resident'}) {
     final index = _shelters.indexWhere((s) => s.id == shelterId);
     if (index == -1) return false;
