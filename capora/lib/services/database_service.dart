@@ -97,4 +97,17 @@ class DatabaseService extends ChangeNotifier {
     notifyListeners();
     return true;
   }
+
+  Future<void> clearAll() async {
+    _store.clear();
+    _pendingChanges = 0;
+    _syncStatus = SyncStatus.idle;
+    try {
+      final file = _resolveDbFile();
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
+    notifyListeners();
+  }
 }
