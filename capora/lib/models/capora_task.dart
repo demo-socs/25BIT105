@@ -1,5 +1,9 @@
 enum CaporaPriority { low, medium, high }
 
+extension CaporaPriorityLabel on CaporaPriority {
+  String get displayLabel => name.toUpperCase();
+}
+
 class CaporaTask {
   final String id;
   final String title;
