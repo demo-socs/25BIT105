@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'connectivity_service.dart';
+import 'db_storage_stub.dart' if (dart.library.io) 'db_storage_io.dart';
 
 enum SyncStatus { idle, syncing, synced, offline }
 
@@ -20,25 +20,14 @@ class DatabaseService extends ChangeNotifier {
   DateTime? get lastSyncedAt => _lastSyncedAt;
   SyncStatus get syncStatus => _syncStatus;
 
-  File _resolveDbFile() {
-    final baseDir = Directory('${Directory.systemTemp.path}${Platform.pathSeparator}capora_db');
-    if (!baseDir.existsSync()) {
-      baseDir.createSync(recursive: true);
-    }
-    return File('${baseDir.path}${Platform.pathSeparator}capora_store.json');
-  }
-
   Future<void> init() async {
     if (_initialized) return;
     try {
-      final file = _resolveDbFile();
-      if (await file.exists()) {
-        final raw = await file.readAsString();
-        if (raw.trim().isNotEmpty) {
-          final decoded = jsonDecode(raw);
-          if (decoded is Map<String, dynamic>) {
-            _store = decoded;
-          }
+      final raw = await readDbStore();
+      if (raw != null && raw.trim().isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          _store = decoded;
         }
       }
     } catch (_) {
@@ -66,8 +55,7 @@ class DatabaseService extends ChangeNotifier {
       _pendingChanges++;
     }
     try {
-      final file = _resolveDbFile();
-      await file.writeAsString(jsonEncode(_store), flush: true);
+      await writeDbStore(jsonEncode(_store));
     } catch (_) {
       // Keep in-memory store updated even if storage is read-only.
     }
@@ -89,8 +77,7 @@ class DatabaseService extends ChangeNotifier {
     _lastSyncedAt = DateTime.now();
     _store['_meta'] = {'lastSyncedAt': _lastSyncedAt!.toIso8601String()};
     try {
-      final file = _resolveDbFile();
-      await file.writeAsString(jsonEncode(_store), flush: true);
+      await writeDbStore(jsonEncode(_store));
     } catch (_) {}
 
     _syncStatus = SyncStatus.synced;
@@ -103,10 +90,7 @@ class DatabaseService extends ChangeNotifier {
     _pendingChanges = 0;
     _syncStatus = SyncStatus.idle;
     try {
-      final file = _resolveDbFile();
-      if (await file.exists()) {
-        await file.delete();
-      }
+      await deleteDbStore();
     } catch (_) {}
     notifyListeners();
   }

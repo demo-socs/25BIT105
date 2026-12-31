@@ -31,6 +31,7 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Network Connectivity'), 250);
     expect(find.text('Network Connectivity'), findsOneWidget);
   });
 }

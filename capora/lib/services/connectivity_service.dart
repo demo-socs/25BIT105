@@ -1,5 +1,6 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'connectivity_probe_stub.dart'
+    if (dart.library.io) 'connectivity_probe_io.dart';
 
 enum NetworkState { unknown, online, offline }
 
@@ -21,19 +22,7 @@ class ConnectivityService extends ChangeNotifier {
     _isChecking = true;
     notifyListeners();
 
-    var connected = false;
-    for (final host in _probeHosts) {
-      try {
-        final result = await InternetAddress.lookup(host)
-            .timeout(const Duration(seconds: 3));
-        if (result.isNotEmpty && result.first.rawAddress.isNotEmpty) {
-          connected = true;
-          break;
-        }
-      } catch (_) {
-        // Try next probe host for carrier/firewall resilience.
-      }
-    }
+    final connected = await probeNetworkConnectivity(_probeHosts);
 
     _state = connected ? NetworkState.online : NetworkState.offline;
     _lastChecked = DateTime.now();
