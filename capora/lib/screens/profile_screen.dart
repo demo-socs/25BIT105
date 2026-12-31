@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/connectivity_service.dart';
 import 'admin_dashboard_screen.dart';
 import 'auth_screen.dart';
 import 'user_management_screen.dart';
@@ -248,9 +249,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const Card(
           child: ListTile(
             leading: Icon(Icons.android_rounded),
-            title: Text('Android Package'),
-            subtitle: Text('com.capora.sheltermanagement'),
+            title: Text('Android Compatibility'),
+            subtitle: Text('com.capora.sheltermanagement • Android 5.0+ (API 21+)'),
           ),
+        ),
+        const SizedBox(height: 12),
+        ListenableBuilder(
+          listenable: ConnectivityService.instance,
+          builder: (context, _) {
+            final net = ConnectivityService.instance;
+            final statusText = switch (net.state) {
+              NetworkState.online => 'Online (Wi-Fi / Cellular ready)',
+              NetworkState.offline => 'Offline (Local Safety Vault active)',
+              NetworkState.unknown => 'Tap to test mobile network reachability',
+            };
+            return Card(
+              child: ListTile(
+                leading: Icon(
+                  net.state == NetworkState.offline
+                      ? Icons.wifi_off_rounded
+                      : Icons.network_check_rounded,
+                ),
+                title: const Text('Network Connectivity'),
+                subtitle: Text(statusText),
+                trailing: net.isChecking
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : TextButton(
+                        onPressed: net.checkConnectivity,
+                        child: const Text('Check'),
+                      ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 12),
         if (user?.canManageShelters ?? false) ...[
