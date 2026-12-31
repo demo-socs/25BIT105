@@ -2,6 +2,10 @@ enum IncidentSeverity { low, medium, high, critical }
 
 enum IncidentStatus { open, investigating, resolved }
 
+extension IncidentStatusLabel on IncidentStatus {
+  String get displayLabel => name.toUpperCase();
+}
+
 class IncidentTimelineEntry {
   final IncidentStatus status;
   final String note;
