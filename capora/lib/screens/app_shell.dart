@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
+import '../services/alert_service.dart';
 import 'activity_screen.dart';
+import 'alerts_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
@@ -199,6 +201,27 @@ class _AppShellState extends State<AppShell> {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
+          ListenableBuilder(
+            listenable: AlertService.instance,
+            builder: (context, _) {
+              final unread = AlertService.instance.unreadCount;
+              return IconButton(
+                tooltip: 'Alerts & Notifications',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AlertsScreen(),
+                    ),
+                  );
+                },
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Toggle theme',
             onPressed: widget.onToggleTheme,
