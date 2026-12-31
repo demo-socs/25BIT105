@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static const Color primarySeed = Color(0xFF4F46E5);
   static const Color secondaryAccent = Color(0xFF06B6D4);
+  static const Color lightBackground = Color(0xFFF8FAFC);
+  static const double cardRadius = 16;
+  static const double inputRadius = 12;
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
