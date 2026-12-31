@@ -155,4 +155,23 @@ class ShelterService extends ChangeNotifier {
     notifyListeners();
     return true;
   }
+
+  bool updateCapacity(
+    String shelterId, {
+    required int totalBeds,
+    required int occupiedBeds,
+    required bool isAcceptingIntake,
+  }) {
+    final index = _shelters.indexWhere((s) => s.id == shelterId);
+    if (index == -1 || totalBeds < 1) return false;
+    final clampedOccupied = occupiedBeds.clamp(0, totalBeds);
+    final canAccept = clampedOccupied < totalBeds && isAcceptingIntake;
+    _shelters[index] = _shelters[index].copyWith(
+      totalBeds: totalBeds,
+      occupiedBeds: clampedOccupied,
+      isAcceptingIntake: canAccept,
+    );
+    notifyListeners();
+    return true;
+  }
 }

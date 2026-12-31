@@ -41,10 +41,13 @@ class Shelter {
   double get occupancyRate => totalBeds == 0 ? 0.0 : occupiedBeds / totalBeds;
 
   Shelter copyWith({
+    int? totalBeds,
     int? occupiedBeds,
     bool? isAcceptingIntake,
   }) {
-    final nextOccupied = (occupiedBeds ?? this.occupiedBeds).clamp(0, totalBeds);
+    final nextTotal = (totalBeds ?? this.totalBeds).clamp(1, 10000);
+    final nextOccupied =
+        (occupiedBeds ?? this.occupiedBeds).clamp(0, nextTotal);
     return Shelter(
       id: id,
       name: name,
@@ -58,9 +61,9 @@ class Shelter {
       email: email,
       hours: hours,
       coordinator: coordinator,
-      totalBeds: totalBeds,
+      totalBeds: nextTotal,
       occupiedBeds: nextOccupied,
-      isAcceptingIntake: isAcceptingIntake ?? (nextOccupied < totalBeds),
+      isAcceptingIntake: isAcceptingIntake ?? (nextOccupied < nextTotal),
       amenities: amenities,
       unitBreakdown: unitBreakdown,
     );

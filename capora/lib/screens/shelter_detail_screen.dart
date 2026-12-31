@@ -66,6 +66,130 @@ class ShelterDetailScreen extends StatelessWidget {
     guestCtrl.dispose();
   }
 
+  Future<void> _showCapacitySheet(BuildContext context, Shelter current) async {
+    var total = current.totalBeds;
+    var occupied = current.occupiedBeds;
+    var accepting = current.isAcceptingIntake;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            final available = (total - occupied).clamp(0, total);
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Manage Shelter Capacity',
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total Capacity'),
+                      Row(
+                        children: [
+                          IconButton.outlined(
+                            onPressed: total > 1
+                                ? () => setModalState(() {
+                                      total--;
+                                      if (occupied > total) occupied = total;
+                                    })
+                                : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: Text(
+                              '$total',
+                              style: Theme.of(ctx).textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton.outlined(
+                            onPressed: () => setModalState(() => total++),
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Occupied Spaces'),
+                      Row(
+                        children: [
+                          IconButton.outlined(
+                            onPressed: occupied > 0
+                                ? () => setModalState(() => occupied--)
+                                : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: Text(
+                              '$occupied',
+                              style: Theme.of(ctx).textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton.outlined(
+                            onPressed: occupied < total
+                                ? () => setModalState(() => occupied++)
+                                : null,
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Accepting Intake'),
+                    subtitle: Text('$available spaces available'),
+                    value: accepting && available > 0,
+                    onChanged: available > 0
+                        ? (val) => setModalState(() => accepting = val)
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () {
+                      ShelterService.instance.updateCapacity(
+                        current.id,
+                        totalBeds: total,
+                        occupiedBeds: occupied,
+                        isAcceptingIntake: accepting,
+                      );
+                      Navigator.of(sheetCtx).pop();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Shelter capacity updated.'),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.save_outlined),
+                    label: const Text('Save Capacity'),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -79,6 +203,13 @@ class ShelterDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(current.name),
+            actions: [
+              IconButton(
+                tooltip: 'Manage Capacity',
+                onPressed: () => _showCapacitySheet(context, current),
+                icon: const Icon(Icons.tune_rounded),
+              ),
+            ],
           ),
           body: ListView(
             padding: const EdgeInsets.all(16),
