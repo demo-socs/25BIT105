@@ -1,6 +1,26 @@
+import 'package:flutter/foundation.dart';
 import '../models/shelter.dart';
 
-class ShelterService {
+class ShelterCheckEvent {
+  final String shelterId;
+  final String shelterName;
+  final String guestName;
+  final bool isCheckIn;
+  final DateTime timestamp;
+
+  const ShelterCheckEvent({
+    required this.shelterId,
+    required this.shelterName,
+    required this.guestName,
+    required this.isCheckIn,
+    required this.timestamp,
+  });
+}
+
+class ShelterService extends ChangeNotifier {
+  ShelterService._internal();
+  static final ShelterService instance = ShelterService._internal();
+
   static const List<Shelter> sampleShelters = [
     Shelter(
       id: 'sh-1',
@@ -83,4 +103,56 @@ class ShelterService {
       unitBreakdown: {'Single Rooms': 18, 'Shared Pods': 7},
     ),
   ];
+
+  final List<Shelter> _shelters = List<Shelter>.from(sampleShelters);
+  final List<ShelterCheckEvent> _history = [];
+
+  List<Shelter> get shelters => List.unmodifiable(_shelters);
+  List<ShelterCheckEvent> get history => List.unmodifiable(_history);
+
+  Shelter getById(String id) {
+    return _shelters.firstWhere((s) => s.id == id);
+  }
+
+  bool checkIn(String shelterId, {String guestName = 'Walk-in Resident'}) {
+    final index = _shelters.indexWhere((s) => s.id == shelterId);
+    if (index == -1) return false;
+    final shelter = _shelters[index];
+    if (shelter.availableBeds <= 0) return false;
+
+    _shelters[index] = shelter.copyWith(occupiedBeds: shelter.occupiedBeds + 1);
+    _history.insert(
+      0,
+      ShelterCheckEvent(
+        shelterId: shelter.id,
+        shelterName: shelter.name,
+        guestName: guestName.trim().isEmpty ? 'Walk-in Resident' : guestName.trim(),
+        isCheckIn: true,
+        timestamp: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  bool checkOut(String shelterId, {String guestName = 'Resident'}) {
+    final index = _shelters.indexWhere((s) => s.id == shelterId);
+    if (index == -1) return false;
+    final shelter = _shelters[index];
+    if (shelter.occupiedBeds <= 0) return false;
+
+    _shelters[index] = shelter.copyWith(occupiedBeds: shelter.occupiedBeds - 1);
+    _history.insert(
+      0,
+      ShelterCheckEvent(
+        shelterId: shelter.id,
+        shelterName: shelter.name,
+        guestName: guestName.trim().isEmpty ? 'Resident' : guestName.trim(),
+        isCheckIn: false,
+        timestamp: DateTime.now(),
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
 }

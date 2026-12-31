@@ -30,9 +30,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final completedCount = tasks.where((t) => t.isCompleted).length;
-    final shelters = ShelterService.sampleShelters;
+    return ListenableBuilder(
+      listenable: ShelterService.instance,
+      builder: (context, _) {
+        final scheme = Theme.of(context).colorScheme;
+        final completedCount = tasks.where((t) => t.isCompleted).length;
+        final shelters = ShelterService.instance.shelters;
     final totalCapacity =
         shelters.fold<int>(0, (sum, s) => sum + s.totalBeds);
     final occupiedSpaces =
@@ -285,6 +288,8 @@ class HomeScreen extends StatelessWidget {
               ),
           ],
         );
+      },
+    );
       },
     );
   }

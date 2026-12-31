@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/shelter.dart';
+import '../services/shelter_service.dart';
 
 class ShelterDetailScreen extends StatelessWidget {
   final Shelter shelter;
@@ -14,110 +15,201 @@ class ShelterDetailScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _handleCheckAction(
+    BuildContext context,
+    Shelter current, {
+    required bool isCheckIn,
+  }) async {
+    final guestCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(isCheckIn ? 'Shelter Check-In' : 'Shelter Check-Out'),
+        content: TextField(
+          controller: guestCtrl,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: 'Resident Name (optional)',
+            hintText: isCheckIn ? 'Walk-in Resident' : 'Departing Resident',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: Text(isCheckIn ? 'Confirm Check-In' : 'Confirm Check-Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      final service = ShelterService.instance;
+      final ok = isCheckIn
+          ? service.checkIn(current.id, guestName: guestCtrl.text)
+          : service.checkOut(current.id, guestName: guestCtrl.text);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? (isCheckIn
+                    ? 'Checked in to ${current.name}.'
+                    : 'Checked out from ${current.name}.')
+                : 'Unable to update occupancy.',
+          ),
+        ),
+      );
+    }
+    guestCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final available = shelter.availableBeds;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(shelter.name),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      Chip(label: Text(shelter.type)),
-                      Chip(
-                        backgroundColor: shelter.isAcceptingIntake
-                            ? Colors.teal.withAlpha(30)
-                            : scheme.errorContainer,
-                        label: Text(
-                          shelter.isAcceptingIntake
-                              ? 'Accepting Intake'
-                              : 'Full Capacity',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: shelter.isAcceptingIntake
-                                ? Colors.teal
-                                : scheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SpaceStat(
-                          label: 'Total Capacity',
-                          value: '${shelter.totalBeds}',
-                          color: scheme.primary,
-                        ),
-                      ),
-                      Expanded(
-                        child: _SpaceStat(
-                          label: 'Occupied Spaces',
-                          value: '${shelter.occupiedBeds}',
-                          color: scheme.secondary,
-                        ),
-                      ),
-                      Expanded(
-                        child: _SpaceStat(
-                          label: 'Available Spaces',
-                          value: '$available',
-                          color: Colors.teal,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: shelter.occupancyRate,
-                      minHeight: 8,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: () =>
-                              _copyValue(context, 'Phone', shelter.phone),
-                          icon: const Icon(Icons.phone_outlined, size: 18),
-                          label: const Text('Copy Phone'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: () => _copyValue(
-                            context,
-                            'Address',
-                            '${shelter.address}, ${shelter.city}',
-                          ),
-                          icon: const Icon(Icons.directions_outlined, size: 18),
-                          label: const Text('Copy Address'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+    return ListenableBuilder(
+      listenable: ShelterService.instance,
+      builder: (context, _) {
+        final current = ShelterService.instance.getById(shelter.id);
+        final available = current.availableBeds;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(current.name),
           ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Chip(label: Text(current.type)),
+                          Chip(
+                            backgroundColor: current.isAcceptingIntake
+                                ? Colors.teal.withAlpha(30)
+                                : scheme.errorContainer,
+                            label: Text(
+                              current.isAcceptingIntake
+                                  ? 'Accepting Intake'
+                                  : 'Full Capacity',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: current.isAcceptingIntake
+                                    ? Colors.teal
+                                    : scheme.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _SpaceStat(
+                              label: 'Total Capacity',
+                              value: '${current.totalBeds}',
+                              color: scheme.primary,
+                            ),
+                          ),
+                          Expanded(
+                            child: _SpaceStat(
+                              label: 'Occupied Spaces',
+                              value: '${current.occupiedBeds}',
+                              color: scheme.secondary,
+                            ),
+                          ),
+                          Expanded(
+                            child: _SpaceStat(
+                              label: 'Available Spaces',
+                              value: '$available',
+                              color: Colors.teal,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: current.occupancyRate,
+                          minHeight: 8,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: available > 0
+                                  ? () => _handleCheckAction(
+                                        context,
+                                        current,
+                                        isCheckIn: true,
+                                      )
+                                  : null,
+                              icon: const Icon(Icons.login_rounded, size: 18),
+                              label: const Text('Check In'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: current.occupiedBeds > 0
+                                  ? () => _handleCheckAction(
+                                        context,
+                                        current,
+                                        isCheckIn: false,
+                                      )
+                                  : null,
+                              icon: const Icon(Icons.logout_rounded, size: 18),
+                              label: const Text('Check Out'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.tonalIcon(
+                              onPressed: () =>
+                                  _copyValue(context, 'Phone', current.phone),
+                              icon: const Icon(Icons.phone_outlined, size: 18),
+                              label: const Text('Copy Phone'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton.tonalIcon(
+                              onPressed: () => _copyValue(
+                                context,
+                                'Address',
+                                '${current.address}, ${current.city}',
+                              ),
+                              icon: const Icon(
+                                Icons.directions_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Copy Address'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           const SizedBox(height: 12),
           Card(
             child: Padding(
@@ -241,8 +333,11 @@ class ShelterDetailScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
         ],
       ),
+        );
+      },
     );
   }
 }

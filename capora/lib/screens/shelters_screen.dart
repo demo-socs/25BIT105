@@ -171,8 +171,11 @@ class _SheltersScreenState extends State<SheltersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final allShelters = ShelterService.sampleShelters;
+    return ListenableBuilder(
+      listenable: ShelterService.instance,
+      builder: (context, _) {
+        final scheme = Theme.of(context).colorScheme;
+        final allShelters = ShelterService.instance.shelters;
     final q = _query.toLowerCase();
 
     final shelters = allShelters.where((s) {
@@ -330,6 +333,8 @@ class _SheltersScreenState extends State<SheltersScreen> {
                 ),
         ),
       ],
+    );
+      },
     );
   }
 }
