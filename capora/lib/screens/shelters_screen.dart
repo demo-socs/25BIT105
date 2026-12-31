@@ -11,8 +11,10 @@ class SheltersScreen extends StatefulWidget {
 }
 
 class _SheltersScreenState extends State<SheltersScreen> {
+  final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String _selectedFilter = 'All';
+  String _selectedLocation = 'All Locations';
 
   static const List<String> _filters = [
     'All',
@@ -24,36 +26,100 @@ class _SheltersScreenState extends State<SheltersScreen> {
   ];
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _locations {
+    final cities = ShelterService.sampleShelters.map((s) => s.city).toSet().toList()
+      ..sort();
+    return ['All Locations', ...cities];
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final shelters = ShelterService.sampleShelters.where((s) {
-      final matchesQuery = _query.isEmpty ||
-          s.name.toLowerCase().contains(_query.toLowerCase()) ||
-          s.city.toLowerCase().contains(_query.toLowerCase()) ||
-          s.address.toLowerCase().contains(_query.toLowerCase());
+    final allShelters = ShelterService.sampleShelters;
+    final q = _query.toLowerCase();
+
+    final shelters = allShelters.where((s) {
+      final matchesQuery = q.isEmpty ||
+          s.name.toLowerCase().contains(q) ||
+          s.city.toLowerCase().contains(q) ||
+          s.address.toLowerCase().contains(q);
+      final matchesLocation =
+          _selectedLocation == 'All Locations' || s.city == _selectedLocation;
       final matchesFilter = _selectedFilter == 'All' ||
           (_selectedFilter == 'Accepting' && s.isAcceptingIntake) ||
           s.type == _selectedFilter;
-      return matchesQuery && matchesFilter;
+      return matchesQuery && matchesLocation && matchesFilter;
     }).toList();
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: TextField(
-            decoration: const InputDecoration(
-              hintText: 'Search shelters by name, city, or street...',
-              prefixIcon: Icon(Icons.search_rounded),
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: 'Search by shelter name or location...',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _query.isNotEmpty
+                  ? IconButton(
+                      tooltip: 'Clear search',
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _query = '');
+                      },
+                    )
+                  : null,
             ),
             onChanged: (value) => setState(() => _query = value.trim()),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              const Icon(Icons.location_on_outlined, size: 18),
+              const SizedBox(width: 6),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _selectedLocation,
+                    items: _locations
+                        .map(
+                          (loc) => DropdownMenuItem(
+                            value: loc,
+                            child: Text(loc),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _selectedLocation = value);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              Text(
+                '${shelters.length} of ${allShelters.length}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
         SizedBox(
-          height: 52,
+          height: 48,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
@@ -68,7 +134,26 @@ class _SheltersScreenState extends State<SheltersScreen> {
         ),
         Expanded(
           child: shelters.isEmpty
-              ? const Center(child: Text('No matching shelters found.'))
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('No matching shelters found.'),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _query = '';
+                            _selectedFilter = 'All';
+                            _selectedLocation = 'All Locations';
+                          });
+                        },
+                        child: const Text('Reset filters'),
+                      ),
+                    ],
+                  ),
+                )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                   itemCount: shelters.length,
