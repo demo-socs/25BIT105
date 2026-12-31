@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'app_shell.dart';
+import 'auth_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -43,7 +43,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _finishOnboarding() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => AppShell(
+        builder: (_) => AuthScreen(
           onToggleTheme: widget.onToggleTheme,
           isDarkMode: widget.isDarkMode,
         ),

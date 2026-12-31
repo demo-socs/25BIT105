@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import 'auth_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   final bool isDarkMode;
@@ -16,6 +18,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = AuthService.instance.currentUser;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -26,20 +30,23 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   radius: 28,
-                  child: Icon(Icons.bolt_rounded, size: 28),
+                  child: Icon(Icons.person_rounded, size: 28),
                 ),
                 const SizedBox(width: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Capora User',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    Text('$completedTasks / $totalTasks items completed'),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user?.name ?? 'Capora User',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      if (user != null) Text('${user.role} • ${user.email}'),
+                      Text('$completedTasks / $totalTasks items completed'),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -60,6 +67,24 @@ class ProfileScreen extends StatelessWidget {
             leading: Icon(Icons.android_rounded),
             title: Text('Android Package'),
             subtitle: Text('com.capora.sheltermanagement'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.logout_rounded),
+            title: const Text('Sign Out'),
+            onTap: () {
+              AuthService.instance.logout();
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(
+                  builder: (_) => AuthScreen(
+                    onToggleTheme: onToggleTheme,
+                    isDarkMode: isDarkMode,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],
