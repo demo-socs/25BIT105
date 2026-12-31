@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/capora_task.dart';
 import '../services/shelter_service.dart';
+import 'evacuation_screen.dart';
 import 'preparedness_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -232,6 +233,22 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PreparednessScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.directions_run_rounded, color: scheme.error),
+                title: const Text('Evacuation Safety Instructions'),
+                subtitle: const Text('Step-by-step emergency evacuation & muster guide'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const EvacuationScreen(),
                     ),
                   );
                 },
